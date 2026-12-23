@@ -1,54 +1,43 @@
-# once-again
-# 📚 AI Study Buddy
+# AI Study Studio
 
-Streamlit + Gemini study app.
+Streamlit app that turns a public YouTube video or a PDF into a two-speaker debate podcast, summaries, study notes, key points, MCQs, quizzes and flashcards. PDFs also get question answering limited to the document.
 
-- **YouTube:** summary plus a two-voice debate (audio and transcript).
-- **PDF:** answers restricted to your document, with supporting quotes.
-- **Study material:** MCQs, a scored quiz and flashcards from either source.
+Models: `gemini-3.8-flash` (text) and `gemini-3.8-flash-tts` (audio). Change them at the top of `app.py`.
 
-## Run locally
-Needs Python 3.10+ and a key from https://aistudio.google.com/apikey
-
+## Run locally (Python 3.10+)
     python -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
-    streamlit run app.py
-
-Paste the key in the sidebar, or create `.streamlit/secrets.toml`:
+Get a key at https://aistudio.google.com/apikey, then create `.streamlit/secrets.toml`:
 
     GEMINI_API_KEY = "your-key"
+Start the app:
 
-**Never commit this file.**
-
-## Models
-Defaults: `gemini-3.8-flash` and `gemini-3.8-flash-tts`. Override them with the
-`GEMINI_TEXT_MODEL` and `GEMINI_TTS_MODEL` environment variables.
+    streamlit run app.py
 
 ## Push to GitHub
 Create an empty repository on github.com (no README), then in the project folder:
 
-    echo ".streamlit/secrets.toml" > .gitignore
-    echo ".venv/" >> .gitignore
+    printf ".streamlit/secrets.toml\n.venv/\n__pycache__/\n" > .gitignore
     git init
     git add app.py README.md requirements.txt .gitignore
-    git commit -m "Add AI Study Buddy"
+    git commit -m "AI Study Studio"
     git branch -M main
-    git remote add origin https://github.com/YOUR_USERNAME/ai-study-buddy.git
+    git remote add origin https://github.com/YOUR_USERNAME/ai-study-studio.git
     git push -u origin main
+Never commit your API key. If you do, delete the key and make a new one.
+(In Windows PowerShell, create `.gitignore` in a text editor instead of using `printf`.)
 
 ## Deploy on Streamlit Community Cloud
 1. Sign in at https://share.streamlit.io with GitHub.
-2. Click **Create app** and choose your repository, branch `main`, file `app.py`.
-3. Open **Advanced settings**, pick Python 3.12 and add to **Secrets**:
-   `GEMINI_API_KEY = "your-key"`
-4. Click **Deploy**. Later pushes to `main` update the app.
+2. Click **Create app**, then choose your repository, branch `main` and file `app.py`.
+3. Open **Advanced settings** and paste `GEMINI_API_KEY = "your-key"` into **Secrets**.
+4. Click **Deploy**. Later pushes update the app automatically.
 
-With your key in Secrets, anyone who can open the app uses your quota. For a
-public app, leave Secrets empty so each user enters their own key.
-
-## Limitations
-- Only public YouTube videos work; long videos are slower and may hit limits.
-- PDF answers are constrained by instructions, not guaranteed. Check the quotes.
-- PDFs are limited to 15 MB and are sent to Google's API.
-- AI-generated questions can contain mistakes.
+## Limits
+- YouTube videos must be public. Very long videos can exceed quota or model limits.
+- PDFs are limited to 20 MB in this app.
+- Podcast length is targeted at 10 to 20 minutes, not guaranteed; the app shows the real length.
+- "PDF only" answers are enforced by instructions to the model, so verify important answers against the cited pages.
+- A podcast uses several API calls. Free-tier rate limits may stop it.
+- Everyone using your deployed app spends your API quota. Keep it private or add a login.
